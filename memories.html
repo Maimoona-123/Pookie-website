@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Memories 🗓️</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.page-hero { text-align: center; padding: 3.5rem 1.5rem 2rem; }
+.page-hero h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,6vw,3.5rem); font-weight:300; line-height:1.15; margin-bottom:.6rem; }
+.page-hero h1 em { color:var(--rose); font-style:italic; }
+.page-hero p { font-size:14px; color:var(--text-soft); }
+
+/* Add memory card */
+.add-card { background:var(--white); border-radius:var(--radius); border:var(--card-border); box-shadow:var(--card-shadow); padding:1.75rem; margin-bottom:2rem; }
+.add-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.add-grid .full { grid-column:1/-1; }
+.emoji-picker { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+.emoji-opt {
+  width:38px; height:38px; border-radius:10px;
+  border:2px solid transparent; background:var(--rose-soft);
+  font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .15s;
+}
+.emoji-opt.selected { border-color:var(--rose); background:var(--rose-light); }
+.emoji-opt:hover { transform:scale(1.15); }
+
+/* Timeline */
+.timeline { position:relative; padding-left:40px; }
+.timeline::before {
+  content:''; position:absolute; left:16px; top:0; bottom:0;
+  width:2px; background:linear-gradient(to bottom, var(--rose-light), var(--mauve-light));
+  border-radius:2px;
+}
+.timeline-item {
+  position:relative; margin-bottom:2rem;
+  animation:fadeUp .45s ease both;
+}
+.timeline-dot {
+  position:absolute; left:-32px; top:14px;
+  width:32px; height:32px; border-radius:50%;
+  background:white; border:2px solid var(--rose-light);
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; box-shadow:0 2px 10px rgba(201,96,122,0.15);
+}
+.timeline-card {
+  background:white; border:var(--card-border);
+  border-radius:var(--radius); padding:1.4rem 1.5rem;
+  box-shadow:0 4px 20px rgba(201,96,122,0.07);
+  transition:transform .2s, box-shadow .2s;
+}
+.timeline-card:hover { transform:translateX(4px); box-shadow:var(--card-shadow); }
+.tc-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:.5rem; }
+.tc-title { font-family:'Cormorant Garamond',serif; font-size:1.2rem; font-weight:600; color:var(--text); line-height:1.3; }
+.tc-date { font-size:11px; color:var(--text-muted); white-space:nowrap; margin-top:3px; }
+.tc-body { font-size:13.5px; color:var(--text-soft); line-height:1.7; }
+.tc-actions { display:flex; gap:8px; margin-top:10px; }
+.tc-del { background:none; border:none; color:var(--text-muted); font-size:12px; cursor:pointer; padding:4px 10px; border-radius:6px; font-family:'Outfit',sans-serif; }
+.tc-del:hover { background:var(--rose-light); color:var(--rose-deep); }
+.tc-tag {
+  display:inline-block; font-size:10px; font-weight:600;
+  text-transform:uppercase; letter-spacing:1px;
+  padding:3px 10px; border-radius:20px; margin-right:6px;
+}
+.tag-first { background:#FDE8EE; color:var(--rose-deep); }
+.tag-date { background:var(--mauve-light); color:#6B4E9A; }
+.tag-silly { background:var(--gold-light); color:#8A6020; }
+.tag-milestone { background:#E8F4FE; color:#2A6EA6; }
+.tag-travel { background:#E8F8EE; color:#1E7A42; }
+
+/* Sort/filter bar */
+.filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1.5rem; }
+.filter-btn {
+  padding:7px 16px; border-radius:30px;
+  border:1.5px solid var(--rose-light);
+  background:white; color:var(--text-soft);
+  font-family:'Outfit',sans-serif; font-size:12px; font-weight:500;
+  cursor:pointer; transition:all .2s;
+}
+.filter-btn.active, .filter-btn:hover { background:var(--rose); color:white; border-color:var(--rose); }
+
+/* Empty */
+.empty { text-align:center; padding:4rem 2rem; color:var(--text-muted); }
+.empty .big { font-size:52px; margin-bottom:1rem; }
+
+.year-divider { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:300; color:var(--text-muted); margin:1.5rem 0 1rem; padding-left:0; font-style:italic; }
+
+@media(max-width:500px){ .add-grid{grid-template-columns:1fr;} .add-grid .full{grid-column:1;} }
+</style>
+</head>
+<body>
+<div class="petals-bg" id="petalsBg"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">pookie portal</a>
+    <div class="nav-links">
+      <a href="index.html">🏠 Home</a>
+      <a href="memories.html" class="active">🗓️ Memories</a>
+      <a href="games.html">🎮 Games</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-hero">
+    <h1>Our <em>memories</em></h1>
+    <p>Every little moment, saved forever 🌸</p>
+  </div>
+
+  <div class="container">
+    <!-- Add memory -->
+    <div class="add-card">
+      <div class="section-label">✦ add a memory</div>
+      <div class="emoji-picker" id="emojiPicker"></div>
+      <div class="add-grid">
+        <div class="field-group">
+          <label class="field-label">Title</label>
+          <input class="field-input" id="mTitle" placeholder="e.g. Our first date ✨" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Date</label>
+          <input class="field-input" id="mDate" type="date" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Category</label>
+          <select class="field-input" id="mTag">
+            <option value="milestone">💙 Milestone</option>
+            <option value="first">🌹 First time</option>
+            <option value="date">💫 Date / Outing</option>
+            <option value="silly">😂 Silly memory</option>
+            <option value="travel">✈️ Travel</option>
+          </select>
+        </div>
+        <div class="field-group full">
+          <label class="field-label">Story</label>
+          <textarea class="field-textarea" id="mStory" placeholder="Describe this memory — what happened, how you felt..."></textarea>
+        </div>
+      </div>
+      <button class="btn btn-rose" onclick="addMemory()">Save this memory 🌸</button>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterMemories('all',this)">All</button>
+      <button class="filter-btn" onclick="filterMemories('milestone',this)">💙 Milestones</button>
+      <button class="filter-btn" onclick="filterMemories('first',this)">🌹 Firsts</button>
+      <button class="filter-btn" onclick="filterMemories('date',this)">💫 Dates</button>
+      <button class="filter-btn" onclick="filterMemories('silly',this)">😂 Silly</button>
+      <button class="filter-btn" onclick="filterMemories('travel',this)">✈️ Travel</button>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline" id="timeline"></div>
+    <div class="empty" id="emptyState" style="display:none">
+      <div class="big">🗓️</div>
+      <p>No memories yet!<br>Add your first one above.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const bg=document.getElementById('petalsBg');
+  const p=['🌸','✨','🩷','💗','🌷'];
+  for(let i=0;i<14;i++){
+    const el=document.createElement('span'); el.className='petal';
+    el.textContent=p[Math.floor(Math.random()*p.length)];
+    el.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*12}px;animation-duration:${10+Math.random()*12}s;animation-delay:${Math.random()*12}s;`;
+    bg.appendChild(el);
+  }
+})();
+
+// Emoji picker
+const EMOJIS = ['🌸','💜','✨','🥺','❤️','🎉','🌹','😂','✈️','🍕','🎬','🎂','💌','🌙','☀️','⭐','🎵','🏖️','🌿','💑'];
+let selectedEmoji = '🌸';
+const picker = document.getElementById('emojiPicker');
+EMOJIS.forEach(e=>{
+  const b=document.createElement('button');
+  b.className='emoji-opt'+(e===selectedEmoji?' selected':'');
+  b.textContent=e;
+  b.onclick=()=>{
+    document.querySelectorAll('.emoji-opt').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected'); selectedEmoji=e;
+  };
+  picker.appendChild(b);
+});
+
+// Storage
+function save(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
+function load(k,d){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;} }
+
+let memories = load('memories', [
+  { id:1, emoji:'🌹', title:'The day we met', date:'2023-03-14', tag:'first', story:'The beginning of everything. I still remember exactly how I felt.' },
+  { id:2, emoji:'🎉', title:'First anniversary', date:'2024-03-14', tag:'milestone', story:'One whole year of us. I could not be more grateful.' },
+  { id:3, emoji:'😂', title:'That time you snorted laughing', date:'2024-06-20', tag:'silly', story:'I will never let you forget this. Ever. Best sound in the world.' }
+]);
+let activeFilter = 'all';
+
+const tagMeta = {
+  milestone: {cls:'tag-milestone', label:'Milestone'},
+  first: {cls:'tag-first', label:'First'},
+  date: {cls:'tag-date', label:'Date'},
+  silly: {cls:'tag-silly', label:'Silly'},
+  travel: {cls:'tag-travel', label:'Travel'},
+};
+
+function formatDate(d){
+  if(!d) return '';
+  return new Date(d+'T00:00:00').toLocaleDateString('en-PK',{day:'numeric',month:'long',year:'numeric'});
+}
+
+function renderTimeline(){
+  const tl=document.getElementById('timeline');
+  const empty=document.getElementById('emptyState');
+  let list=[...memories].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(activeFilter!=='all') list=list.filter(m=>m.tag===activeFilter);
+  if(!list.length){ tl.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  let html='', lastYear='';
+  list.forEach((m,i)=>{
+    const year = m.date ? m.date.slice(0,4) : '';
+    if(year && year!==lastYear){ html+=`<div class="year-divider">${year}</div>`; lastYear=year; }
+    const tm = tagMeta[m.tag]||{cls:'tag-milestone',label:m.tag};
+    html+=`
+    <div class="timeline-item" style="animation-delay:${i*0.06}s">
+      <div class="timeline-dot">${m.emoji||'🌸'}</div>
+      <div class="timeline-card">
+        <div class="tc-head">
+          <div>
+            <span class="tc-tag ${tm.cls}">${tm.label}</span>
+            <div class="tc-title">${m.title}</div>
+          </div>
+          <div class="tc-date">${formatDate(m.date)}</div>
+        </div>
+        ${m.story?`<div class="tc-body">${m.story}</div>`:''}
+        <div class="tc-actions">
+          <button class="tc-del" onclick="delMemory(${m.id})">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  tl.innerHTML=html;
+}
+
+function addMemory(){
+  const title=document.getElementById('mTitle').value.trim();
+  const date=document.getElementById('mDate').value;
+  const tag=document.getElementById('mTag').value;
+  const story=document.getElementById('mStory').value.trim();
+  if(!title){ showToast('Add a title first!'); return; }
+  memories.push({ id:Date.now(), emoji:selectedEmoji, title, date, tag, story });
+  save('memories', memories);
+  renderTimeline();
+  document.getElementById('mTitle').value='';
+  document.getElementById('mDate').value='';
+  document.getElementById('mStory').value='';
+  showToast('Memory saved! 🌸');
+}
+
+function delMemory(id){
+  if(!confirm('Delete this memory?')) return;
+  memories=memories.filter(m=>m.id!==id);
+  save('memories',memories); renderTimeline();
+}
+
+function filterMemories(f, btn){
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTimeline();
+}
+
+function showToast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+
+renderTimeline();
+</script>
+</body>
+</html>

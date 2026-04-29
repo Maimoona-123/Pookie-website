@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pookie Portal 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #E8739A;
+    --pink-light: #F9D0E0;
+    --pink-soft: #FDF0F5;
+    --purple: #9B7FD4;
+    --purple-light: #E8DFFF;
+    --purple-soft: #F5F0FF;
+    --cream: #FFF8F0;
+    --text: #2D1B3D;
+    --text-soft: #7A6085;
+    --white: #FFFFFF;
+    --shadow: 0 8px 32px rgba(155,127,212,0.12);
+    --shadow-pink: 0 8px 32px rgba(232,115,154,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* floating hearts bg */
+  .hearts-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .heart-float {
+    position: absolute; bottom: -60px;
+    animation: floatUp linear infinite;
+    opacity: 0;
+    font-size: 18px;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(-10deg); opacity: 0; }
+    10% { opacity: 0.35; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-110vh) rotate(10deg); opacity: 0; }
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,248,240,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--pink-light);
+    padding: 0 1.5rem;
+  }
+  .nav-inner {
+    max-width: 700px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 58px;
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--pink); }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-links a {
+    font-size: 12px; color: var(--text-soft); text-decoration: none;
+    padding: 6px 12px; border-radius: 20px;
+    transition: all .2s;
+  }
+  .nav-links a:hover { background: var(--pink-light); color: var(--pink); }
+
+  /* PAGE LINK CARDS */
+  .page-links { display: flex; gap: 12px; margin-bottom: 1.25rem; }
+  .page-link-card {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 18px 12px; background: var(--white);
+    border-radius: 18px; border: 1px solid rgba(232,115,154,0.12);
+    box-shadow: var(--shadow); text-decoration: none; color: var(--text);
+    transition: all .22s; cursor: pointer;
+  }
+  .page-link-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-pink); border-color: var(--pink-light); }
+  .page-link-card .plc-icon { font-size: 28px; }
+  .page-link-card .plc-name { font-size: 13px; font-weight: 500; color: var(--text-soft); }
+  .page-link-card .plc-desc { font-size: 11px; color: #B09AA4; text-align: center; line-height: 1.4; }
+
+  /* MAIN CONTAINER */
+  .container { max-width: 700px; margin: 0 auto; padding: 0 1.25rem 4rem; position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 3.5rem 1.5rem 2.5rem;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--pink-light); color: var(--pink);
+    font-size: 12px; font-weight: 500;
+    padding: 5px 16px; border-radius: 20px;
+    margin-bottom: 1.25rem;
+    letter-spacing: .4px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: .5rem;
+  }
+  .hero h1 span { color: var(--pink); font-style: italic; }
+  .hero-sub { font-size: 14px; color: var(--text-soft); margin-bottom: 2rem; }
+  .heart-divider { font-size: 20px; letter-spacing: 8px; margin-bottom: 2rem; opacity: .7; }
+
+  /* TIMER CARD */
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(232,115,154,0.08);
+  }
+  .card-title {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 1.2px; color: var(--text-soft);
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before, .card-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--pink-light);
+  }
+  .timer-grid { display: flex; gap: 10px; justify-content: center; }
+  .timer-unit {
+    flex: 1; text-align: center;
+    background: var(--pink-soft);
+    border-radius: 14px; padding: 16px 8px;
+    border: 1px solid var(--pink-light);
+  }
+  .timer-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 600;
+    color: var(--pink); line-height: 1;
+  }
+  .timer-sub { font-size: 10px; color: var(--text-soft); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* EDIT SECTION */
+  .edit-card {
+    background: linear-gradient(135deg, var(--purple-soft), var(--pink-soft));
+    border-radius: 20px; padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--purple-light);
+  }
+  .edit-card .card-title { color: var(--purple); }
+  .edit-card .card-title::before, .edit-card .card-title::after { background: var(--purple-light); }
+  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .field-label { font-size: 11px; color: var(--text-soft); margin-bottom: 5px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+  .field-input {
+    width: 100%; padding: 10px 14px;
+    border: 1.5px solid var(--purple-light);
+    border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text);
+    background: rgba(255,255,255,0.7);
+    outline: none; transition: border .2s;
+  }
+  .field-input:focus { border-color: var(--purple); }
+  .apply-btn {
+    width: 100%; padding: 12px;
+    background: var(--purple); color: white;
+    border: none; border-radius: 12px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all .2s;
+  }
+  .apply-btn:hover { background: #7B5FC4; transform: translateY(-1px); }
+
+  /* REASONS */
+  .reasons-list { display: flex; flex-direction: column; gap: 10px; }
+  .reason-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px; background: var(--pink-soft);
+    border-radius: 14px; border: 1px solid var(--pink-light);
+    transition: transform .2s;
+  }
+  .reason-item:hover { transform: translateX(4px); }
+  .reason-num {
+    width: 26px; height: 26px; flex-shrink: 0;
+    background: var(--pink); color: white;
+    border-radius: 50%; font-size: 12px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+  .reason-text { font-size: 14px; line-height: 1.6; color: var(--text); flex: 1; }
+  .reason-edit { font-size: 12px; color: var(--pink); cursor: pointer; background: none; border: none; font-family: inherit; padding: 4px 8px; border-radius: 6px; }
+  .reason-edit:hover { background: var(--pink-light); }
+  .add-reason-btn {
+    margin-top: 10px; width: 100%;
+    padding: 10px; border: 1.5px dashed var(--pink-light);
+    border-radius: 14px; background: transparent;
+    color: var(--pink); font-family: 'DM Sans', sans-serif; font-size: 13px;
+    cursor: pointer; transition: all .2s;
+  }
+  .add-reason-btn:hover { background: var(--pink-soft); }
+
+  /* QUIZ */
+  .quiz-q { font-size: 16px; font-weight: 500; margin-bottom: 1rem; line-height: 1.5; text-align: center; font-family: 'Playfair Display', serif; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-opt {
+    padding: 12px 10px; border: 1.5px solid var(--purple-light);
+    border-radius: 12px; background: var(--purple-soft);
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px;
+    cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .quiz-opt:hover { border-color: var(--purple); background: var(--purple-light); }
+  .quiz-opt.correct { border-color: #5BAD7E; background: #EDFAF3; color: #2D7A4F; }
+  .quiz-opt.wrong { border-color: #E06060; background: #FFF0F0; color: #A03030; }
+  .quiz-result { text-align: center; margin-top: 1rem; font-size: 14px; color: var(--text-soft); }
+  .quiz-score { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--purple); }
+  .quiz-next-btn {
+    margin-top: 1rem; padding: 10px 24px;
+    background: var(--purple); color: white;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px;
+    cursor: pointer; display: block; margin-left: auto; margin-right: auto;
+  }
+  .quiz-progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 1.25rem; }
+  .quiz-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple-light); }
+  .quiz-dot.done { background: var(--purple); }
+  .quiz-dot.active { background: var(--pink); transform: scale(1.3); }
+
+  /* LETTER */
+  .letter-wrap {
+    background: linear-gradient(160deg, #FFF8F0, #FDF0F5);
+    border: 1px solid var(--pink-light);
+    border-radius: 20px; padding: 2rem;
+    position: relative; overflow: hidden;
+  }
+  .letter-deco { position: absolute; top: -10px; right: -10px; font-size: 80px; opacity: .06; }
+  .letter-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; line-height: 1.9;
+    color: var(--text); font-style: italic;
+    text-align: center;
+  }
+  .letter-sig { margin-top: 1.25rem; text-align: right; font-size: 14px; color: var(--text-soft); }
+
+  /* WISHLIST */
+  .wish-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .wish-input {
+    flex: 1; padding: 10px 14px;
+    border: 1.5px solid var(--pink-light);
+    border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text); background: var(--pink-soft);
+    outline: none;
+  }
+  .wish-input:focus { border-color: var(--pink); }
+  .wish-add-btn {
+    padding: 10px 18px; background: var(--pink); color: white;
+    border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .wish-list { display: flex; flex-direction: column; gap: 8px; }
+  .wish-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; background: var(--pink-soft);
+    border-radius: 12px; border: 1px solid var(--pink-light);
+  }
+  .wish-check {
+    width: 20px; height: 20px; border-radius: 6px;
+    border: 2px solid var(--pink-light); cursor: pointer;
+    flex-shrink: 0; background: white; transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wish-check.checked { background: var(--pink); border-color: var(--pink); color: white; font-size: 12px; }
+  .wish-text { flex: 1; font-size: 14px; color: var(--text); }
+  .wish-text.done { text-decoration: line-through; color: var(--text-soft); }
+  .wish-del { font-size: 16px; color: var(--text-soft); cursor: pointer; background: none; border: none; opacity: .5; }
+  .wish-del:hover { opacity: 1; color: #E06060; }
+
+  /* BD COUNTDOWN */
+  .bd-countdown {
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .bd-days {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; color: var(--pink); line-height: 1;
+  }
+  .bd-label { font-size: 14px; color: var(--text-soft); margin-top: .25rem; }
+  .bd-date-input {
+    margin-top: 1rem; display: flex; gap: 10px; justify-content: center;
+  }
+  .bd-date-input input {
+    padding: 8px 14px; border: 1.5px solid var(--pink-light);
+    border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; outline: none; background: var(--pink-soft);
+  }
+  .bd-date-input input:focus { border-color: var(--pink); }
+
+  /* SHARE */
+  .share-card {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    border-radius: 20px; padding: 2rem;
+    text-align: center; color: white;
+  }
+  .share-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; margin-bottom: .5rem;
+  }
+  .share-card p { font-size: 13px; opacity: .85; margin-bottom: 1.25rem; }
+  .share-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .share-btn-item {
+    padding: 10px 20px; background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 10px; color: white;
+    font-family: 'DM Sans', sans-serif; font-size: 13px;
+    cursor: pointer; transition: all .2s;
+  }
+  .share-btn-item:hover { background: rgba(255,255,255,0.3); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: white;
+    padding: 10px 20px; border-radius: 10px; font-size: 13px;
+    z-index: 999; transition: transform .3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card, .edit-card, .share-card { animation: fadeInUp .5s ease both; }
+
+  section { scroll-margin-top: 70px; }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">pookie portal 🌸</div>
+    <div class="nav-links">
+      <a href="#timer">Timer</a>
+      <a href="#reasons">Love</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#wishlist">Wishes</a>
+      <a href="#letter">Letter</a>
+      <a href="#bd">BD</a>
+      <a href="memories.html">🗓️ Memories</a>
+      <a href="games.html">🎮 Games</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-badge">✨ a little something for you</div>
+    <h1>For my <span id="heroName">Pookie</span>,<br>with all my love</h1>
+    <div class="hero-sub" id="heroSub">from your person, always 💜</div>
+    <div class="heart-divider">🌸 💜 🌸</div>
+  </div>
+
+  <!-- CUSTOMIZE CARD -->
+  <div class="edit-card" id="customize">
+    <div class="card-title">✏️ Customize your page</div>
+    <div class="edit-grid">
+      <div>
+        <div class="field-label">Your name</div>
+        <input class="field-input" id="myName" placeholder="Zayan" />
+      </div>
+      <div>
+        <div class="field-label">Their name (pookie)</div>
+        <input class="field-input" id="theirName" placeholder="Layla" />
+      </div>
+      <div>
+        <div class="field-label">Together since</div>
+        <input class="field-input" type="date" id="startDate" />
+      </div>
+      <div>
+        <div class="field-label">Your message</div>
+        <input class="field-input" id="heroMsg" placeholder="from your person, always 💜" />
+      </div>
+    </div>
+    <button class="apply-btn" onclick="applyCustomize()">Apply changes 💜</button>
+  </div>
+
+  <!-- TIMER SECTION -->
+  <section id="timer">
+    <div class="card">
+      <div class="card-title">⏳ time together</div>
+      <div class="timer-grid">
+        <div class="timer-unit"><div class="timer-num" id="tDays">—</div><div class="timer-sub">Days</div></div>
+        <div class="timer-unit"><div class="timer-num" id="tHours">—</div><div class="timer-sub">Hours</div></div>
+        <div class="timer-unit"><div class="timer-num" id="tMins">—</div><div class="timer-sub">Minutes</div></div>
+        <div class="timer-unit"><div class="timer-num" id="tSecs">—</div><div class="timer-sub">Seconds</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REASONS SECTION -->
+  <section id="reasons">
+    <div class="card">
+      <div class="card-title">💜 why i love my pookie</div>
+      <div class="reasons-list" id="reasonsList"></div>
+      <button class="add-reason-btn" onclick="addReason()">+ add another reason</button>
+    </div>
+  </section>
+
+  <!-- QUIZ SECTION -->
+  <section id="quiz">
+    <div class="card" style="background: var(--purple-soft); border-color: var(--purple-light);">
+      <div class="card-title" style="color: var(--purple);">🧠 how well do you know me?</div>
+      <div id="quizContent">
+        <div class="quiz-progress" id="quizDots"></div>
+        <div class="quiz-q" id="quizQ"></div>
+        <div class="quiz-options" id="quizOpts"></div>
+        <div class="quiz-result" id="quizResult" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOVE LETTER -->
+  <section id="letter">
+    <div class="card">
+      <div class="card-title">💌 a letter for you</div>
+      <div class="letter-wrap">
+        <div class="letter-deco">💌</div>
+        <div class="letter-text" id="letterText">
+          "Every time I look at you, I realize how lucky I am. You make ordinary moments extraordinary, and ordinary days feel like little adventures. I don't say it enough, but I think about you all the time. You are my favourite part of every single day. Thank you for choosing me, again and again. I love you more than words can say — but I'll spend forever trying."
+        </div>
+        <div class="letter-sig">— with all my heart, <span id="letterSig">yours</span> 🌸</div>
+      </div>
+      <div style="margin-top: 14px; display: flex; gap: 10px;">
+        <textarea id="letterEdit" placeholder="Write your own letter here..." style="flex:1; min-height:80px; padding:12px; border:1.5px solid var(--pink-light); border-radius:12px; font-family:'Playfair Display',serif; font-size:14px; font-style:italic; resize:none; outline:none; color:var(--text); background:var(--pink-soft);"></textarea>
+        <button onclick="updateLetter()" style="padding:0 18px; background:var(--pink); color:white; border:none; border-radius:12px; cursor:pointer; font-size:13px;">Update</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WISHLIST -->
+  <section id="wishlist">
+    <div class="card">
+      <div class="card-title">🎁 secret wishlist (hints for you 👀)</div>
+      <div class="wish-input-row">
+        <input class="wish-input" id="wishInput" placeholder="add something you want..." onkeydown="if(event.key==='Enter') addWish()" />
+        <button class="wish-add-btn" onclick="addWish()">Add</button>
+      </div>
+      <div class="wish-list" id="wishList"></div>
+    </div>
+  </section>
+
+  <!-- BIRTHDAY COUNTDOWN -->
+  <section id="bd">
+    <div class="card">
+      <div class="card-title">🎂 birthday countdown</div>
+      <div class="bd-countdown">
+        <div class="bd-days" id="bdDays">—</div>
+        <div class="bd-label" id="bdLabel">Enter their birthday below</div>
+        <div class="bd-date-input">
+          <input type="date" id="bdInput" onchange="updateBD()" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MORE PAGES -->
+  <div class="page-links">
+    <a class="page-link-card" href="memories.html">
+      <span class="plc-icon">🗓️</span>
+      <span class="plc-name">Memories</span>
+      <span class="plc-desc">Our timeline, every moment saved</span>
+    </a>
+    <a class="page-link-card" href="games.html">
+      <span class="plc-icon">🎮</span>
+      <span class="plc-name">Games</span>
+      <span class="plc-desc">Truth/Dare, Spin the Wheel & Quiz</span>
+    </a>
+  </div>
+
+  <!-- SHARE -->
+  <div class="share-card">
+    <h3>Share with your pookie 💌</h3>
+    <p>Copy the link or download this page to send as a gift</p>
+    <div class="share-btns">
+      <button class="share-btn-item" onclick="copyLink()">📋 Copy link</button>
+      <button class="share-btn-item" onclick="downloadPage()">💾 Save as file</button>
+      <button class="share-btn-item" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== FLOATING HEARTS ==========
+function createHearts() {
+  const bg = document.getElementById('heartsBg');
+  const emojis = ['🌸','💜','✨','🩷','💗','💕'];
+  for (let i = 0; i < 14; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart-float';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.animationDuration = (8 + Math.random() * 10) + 's';
+    h.style.animationDelay = (Math.random() * 10) + 's';
+    h.style.fontSize = (12 + Math.random() * 14) + 'px';
+    bg.appendChild(h);
+  }
+}
+createHearts();
+
+// ========== CUSTOMIZE ==========
+function applyCustomize() {
+  const my = document.getElementById('myName').value.trim() || 'yours';
+  const their = document.getElementById('theirName').value.trim() || 'Pookie';
+  const msg = document.getElementById('heroMsg').value.trim() || 'from your person, always 💜';
+  const dateVal = document.getElementById('startDate').value;
+
+  document.getElementById('heroName').textContent = their;
+  document.getElementById('heroSub').textContent = msg;
+  document.getElementById('letterSig').textContent = my;
+
+  if (dateVal) startDate = new Date(dateVal);
+  showToast('Page updated 💜');
+}
+
+// ========== TIMER ==========
+let startDate = null;
+function updateTimer() {
+  if (!startDate) return;
+  const now = new Date();
+  const diff = now - startDate;
+  if (diff < 0) return;
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  document.getElementById('tDays').textContent = days;
+  document.getElementById('tHours').textContent = String(hours).padStart(2,'0');
+  document.getElementById('tMins').textContent = String(mins).padStart(2,'0');
+  document.getElementById('tSecs').textContent = String(secs).padStart(2,'0');
+}
+setInterval(updateTimer, 1000);
+
+// ========== REASONS ==========
+let reasons = [
+  'Your laugh makes everything better automatically 🥺',
+  'You remember every tiny thing I ever mention',
+  'The way you get excited about your favourite things ☁️',
+  'You make boring days feel like adventures fr',
+  'Because you\'re just... you. and that\'s everything 💜'
+];
+function renderReasons() {
+  const list = document.getElementById('reasonsList');
+  list.innerHTML = reasons.map((r, i) => `
+    <div class="reason-item" id="ri${i}">
+      <div class="reason-num">${i+1}</div>
+      <div class="reason-text" contenteditable="true" onblur="reasons[${i}]=this.textContent">${r}</div>
+      <button class="reason-edit" onclick="deleteReason(${i})">✕</button>
+    </div>
+  `).join('');
+}
+function addReason() {
+  const r = prompt('Add a reason you love them:');
+  if (r && r.trim()) { reasons.push(r.trim()); renderReasons(); }
+}
+function deleteReason(i) {
+  reasons.splice(i, 1); renderReasons();
+}
+renderReasons();
+
+// ========== QUIZ ==========
+const quizData = [
+  { q: "What's my favourite time of day to text you?", opts: ["Morning 🌅", "Afternoon ☀️", "Night 🌙", "Random times 😅"], ans: 2 },
+  { q: "What do I always say when I'm hungry?", opts: ["Nothing, I suffer silently 😶", "\"I want something but idk what\"", "\"Feed me now 👾\"", "I just send food pics"], ans: 1 },
+  { q: "Which one is most me when I'm upset?", opts: ["I go quiet 🤐", "I talk A LOT", "I cry immediately 😭", "I pretend I'm fine"], ans: 0 },
+  { q: "My love language is mostly...", opts: ["Words of affirmation 📝", "Quality time 🕰️", "Acts of service 🛠️", "Physical touch 🤝"], ans: 1 },
+  { q: "What would be my perfect date?", opts: ["Fancy restaurant 🍽️", "Netflix and snacks at home 🍿", "Outdoor adventure 🌿", "Surprise me! 🎉"], ans: 1 }
+];
+let qIdx = 0, score = 0, answered = false;
+function renderQuiz() {
+  if (qIdx >= quizData.length) {
+    document.getElementById('quizContent').innerHTML = `
+      <div style="text-align:center; padding:1rem 0;">
+        <div class="quiz-score">${score}/${quizData.length}</div>
+        <div style="margin-top:.5rem; font-size:15px; color:var(--text-soft);">${score >= 4 ? '🎉 You know me so well!' : score >= 2 ? '💜 Not bad, not bad!' : '😂 We need to talk more lol'}</div>
+        <button class="quiz-next-btn" style="margin-top:1.25rem;" onclick="qIdx=0;score=0;answered=false;renderQuiz();">Play again</button>
+      </div>`;
+    return;
+  }
+  const q = quizData[qIdx];
+  answered = false;
+  const dots = quizData.map((_, i) => `<div class="quiz-dot ${i < qIdx ? 'done' : i === qIdx ? 'active' : ''}"></div>`).join('');
+  document.getElementById('quizDots').innerHTML = dots;
+  document.getElementById('quizQ').textContent = q.q;
+  document.getElementById('quizOpts').innerHTML = q.opts.map((o, i) =>
+    `<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('');
+  document.getElementById('quizResult').style.display = 'none';
+}
+function answerQuiz(i) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[qIdx];
+  const btns = document.querySelectorAll('.quiz-opt');
+  btns.forEach((b, idx) => {
+    if (idx === q.ans) b.classList.add('correct');
+    else if (idx === i && i !== q.ans) b.classList.add('wrong');
+    b.style.pointerEvents = 'none';
+  });
+  if (i === q.ans) score++;
+  const res = document.getElementById('quizResult');
+  res.style.display = 'block';
+  res.innerHTML = i === q.ans ? '✅ Correct! You know me 🥺' : `❌ It was: ${q.opts[q.ans]}`;
+  setTimeout(() => { qIdx++; renderQuiz(); }, 1800);
+}
+renderQuiz();
+
+// ========== LETTER ==========
+function updateLetter() {
+  const txt = document.getElementById('letterEdit').value.trim();
+  if (txt) {
+    document.getElementById('letterText').textContent = '"' + txt + '"';
+    document.getElementById('letterEdit').value = '';
+    showToast('Letter updated 💌');
+  }
+}
+
+// ========== WISHLIST ==========
+let wishes = [
+  { text: 'Matching couple bracelets 💞', done: false },
+  { text: 'A surprise date 🌹', done: false },
+  { text: 'That book I mentioned 📚', done: false }
+];
+function renderWishes() {
+  const list = document.getElementById('wishList');
+  if (!wishes.length) { list.innerHTML = '<div style="text-align:center;color:var(--text-soft);font-size:13px;padding:1rem;">No wishes yet! Add something 🌸</div>'; return; }
+  list.innerHTML = wishes.map((w, i) => `
+    <div class="wish-item">
+      <div class="wish-check ${w.done ? 'checked' : ''}" onclick="toggleWish(${i})">${w.done ? '✓' : ''}</div>
+      <span class="wish-text ${w.done ? 'done' : ''}">${w.text}</span>
+      <button class="wish-del" onclick="delWish(${i})">×</button>
+    </div>`).join('');
+}
+function addWish() {
+  const inp = document.getElementById('wishInput');
+  if (inp.value.trim()) { wishes.push({ text: inp.value.trim(), done: false }); inp.value = ''; renderWishes(); }
+}
+function toggleWish(i) { wishes[i].done = !wishes[i].done; renderWishes(); }
+function delWish(i) { wishes.splice(i, 1); renderWishes(); }
+renderWishes();
+
+// ========== BIRTHDAY COUNTDOWN ==========
+function updateBD() {
+  const val = document.getElementById('bdInput').value;
+  if (!val) return;
+  const today = new Date();
+  let bd = new Date(val);
+  bd.setFullYear(today.getFullYear());
+  if (bd < today) bd.setFullYear(today.getFullYear() + 1);
+  const diff = Math.ceil((bd - today) / 86400000);
+  document.getElementById('bdDays').textContent = diff;
+  document.getElementById('bdLabel').textContent = diff === 0 ? '🎉 Happy Birthday!! 🎂' : `days until their birthday 🎂`;
+}
+
+// ========== TOAST ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ========== SHARE ==========
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => showToast('Link copied! 💜')).catch(() => showToast('Save the file first, then share 😊'));
+}
+function downloadPage() {
+  const blob = new Blob([document.documentElement.outerHTML], {type: 'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pookie-portal.html';
+  a.click();
+  showToast('Downloading... 🌸');
+}
+</script>
+</body>
+</html>
